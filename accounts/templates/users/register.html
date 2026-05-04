@@ -1,0 +1,177 @@
+{% extends "users/base.html" %}
+{% load static %}
+ 
+{% block content %}
+  <!-- Left decorative panel -->
+  <div class="panel-left">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 2L2 7v6l8 5 8-5V7L10 2zm0 2.3l5.6 3.5-5.6 3.5L4.4 7.8 10 4.3zM3.5 9.2l6 3.8v4.7L3.5 14V9.2zm8.5 8.5v-4.7l6-3.8V14l-6 3.7z"/>
+        </svg>
+      </div>
+      <span class="brand-name">Upload Document</span>
+    </div>
+
+    <div class="panel-copy">
+      <h1>Get started today.</h1>
+            <ul class="steps">
+        <li><span class="step-num">1</span> Fill in your details below</li>
+        <li><span class="step-num">2</span> Confirm your email address</li>
+        <li><span class="step-num">3</span> Start using the app</li>
+      </ul>
+    </div>
+
+    <div class="panel-footer">© 2026 UploadDocument All rights reserved.</div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="panel-right">
+    <div class="form-container">
+
+      <div class="form-header">
+        <h2>Create account</h2>
+        <p>Already have one? <a href="{% url 'login' %}">Sign in</a></p>
+      </div>
+
+      <!-- Django messages -->
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Register form -->
+      <form method="post" action="{% url 'register' %}" novalidate>
+        {% csrf_token %}
+
+        <!-- First & Last name -->
+        <div class="field-row-2">
+          <div class="field">
+            <label for="{{ form.first_name.id_for_label }}">First name</label>
+            <input
+              type="text"
+              id="{{ form.first_name.id_for_label }}"
+              name="{{ form.first_name.html_name }}"
+              value="{{ form.first_name.value|default:'' }}"
+              placeholder="Enter"
+              autocomplete="given-name"
+            />
+            {% if form.first_name.errors %}
+            <ul class="field-errors">
+              {% for error in form.first_name.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+
+          <div class="field">
+            <label for="{{ form.last_name.id_for_label }}">Last name</label>
+            <input
+              type="text"
+              id="{{ form.last_name.id_for_label }}"
+              name="{{ form.last_name.html_name }}"
+              value="{{ form.last_name.value|default:'' }}"
+              placeholder="Last"
+              autocomplete="family-name"
+            />
+            {% if form.last_name.errors %}
+            <ul class="field-errors">
+              {% for error in form.last_name.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+        </div>
+        <!-- Email -->
+        <div class="field">
+          <label for="{{ form.email.id_for_label }}">Email address</label>
+          <input
+            type="email"
+            id="{{ form.email.id_for_label }}"
+            name="{{ form.email.html_name }}"
+            value="{{ form.email.value|default:'' }}"
+            placeholder="jane@example.com"
+            autocomplete="email"
+          />
+          {% if form.email.errors %}
+          <ul class="field-errors">
+            {% for error in form.email.errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <!-- Password 1 -->
+        <div class="field">
+          <label for="{{ form.password1.id_for_label }}">Password</label>
+          <input
+            type="password"
+            id="{{ form.password1.id_for_label }}"
+            name="{{ form.password1.html_name }}"
+            placeholder="Create a strong password"
+            autocomplete="new-password"
+          />
+          <!-- Strength indicator -->
+          <div class="strength-bar">
+            <span id="s1"></span>
+            <span id="s2"></span>
+            <span id="s3"></span>
+            <span id="s4"></span>
+          </div>
+          <div class="strength-label" id="strength-label"></div>
+          {% if form.password1.errors %}
+          <ul class="field-errors">
+            {% for error in form.password1.errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+          <p class="field-hint">Min. 8 characters — mix of letters, numbers & symbols recommended.</p>
+        </div>
+
+        <!-- Password 2 -->
+         <!-- add this AFTER password1 field -->
+<div class="field">
+  <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+  <input
+    type="password"
+    id="{{ form.password2.id_for_label }}"
+    name="{{ form.password2.html_name }}"
+    placeholder="Repeat your password"
+    autocomplete="new-password"
+  />
+  {% if form.password2.errors %}
+  <ul class="field-errors">
+    {% for error in form.password2.errors %}<li>{{ error }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</div>
+        <div class="field">
+          <label for="{{ form.city.id_for_label }}">City</label>
+          <input
+            type="text"
+            id="{{ form.city.id_for_label }}"
+            name="{{ form.city.html_name }}"
+            placeholder="Enter City"
+            autocomplete="City"
+          />
+          {% if form.city.errors %}
+          <ul class="field-errors">
+            {% for error in form.city.errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <!-- Non-field errors -->
+        {% if form.non_field_errors %}
+        <div class="messages">
+          {% for error in form.non_field_errors %}
+          <div class="message error">{{ error }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn-submit">Create account</button>
+      </form>
+
+    </div>
+  </div>
+{% endblock content %}

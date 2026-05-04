@@ -1,0 +1,186 @@
+{% extends "users/base.html" %}
+{% load static %}
+
+{% block title %}Upload Document{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 2L2 7v6l8 5 8-5V7L10 2zm0 2.3l5.6 3.5-5.6 3.5L4.4 7.8 10 4.3zM3.5 9.2l6 3.8v4.7L3.5 14V9.2zm8.5 8.5v-4.7l6-3.8V14l-6 3.7z"/>
+        </svg>
+      </div>
+      <span class="brand-name">Documents</span>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</div>
+      <div class="user-info">
+        <span class="user-name">{{ request.user.first_name }} {{ request.user.last_name }}</span>
+        <span class="user-email">{{ request.user.email }}</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="{% url 'upload_document' %}" class="nav-item active">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 4h8l4 4v8a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1z"/>
+          <path d="M12 4v4h4"/>
+        </svg>
+        My Documents
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-logout">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M13 15l4-5-4-5M17 10H7"/>
+            <path d="M7 3H4a1 1 0 00-1 1v12a1 1 0 001 1h3"/>
+          </svg>
+          Sign out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- Header -->
+    <header class="main-header">
+      <div>
+        <h1 class="page-title">Documents</h1>
+        <p class="page-subtitle">Upload and manage your files</p>
+      </div>
+    </header>
+
+    <!-- Django messages -->
+    {% if messages %}
+    <div class="alert-stack">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">
+        {% if message.tags == 'success' %}
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 10l4 4 6-6"/><circle cx="10" cy="10" r="8"/></svg>
+        {% else %}
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 6v4M10 14h.01"/></svg>
+        {% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Upload card -->
+    <section class="upload-section">
+      <div class="upload-card">
+        <div class="upload-card-header">
+          <h2>Upload a file</h2>
+          <p>Supported: PDF, DOC, DOCX, images, and more</p>
+        </div>
+
+        <form method="post" action="{% url 'upload_document' %}" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-zone-icon">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M28 8H12a4 4 0 00-4 4v24a4 4 0 004 4h24a4 4 0 004-4V20L28 8z"/>
+                <path d="M28 8v12h12"/>
+                <path d="M24 28v-8M20 24l4-4 4 4"/>
+              </svg>
+            </div>
+            <p class="drop-zone-text">Drag & drop your file here</p>
+            <p class="drop-zone-sub">or</p>
+            <label class="btn-browse" for="{{ form.document.id_for_label }}">Browse files</label>
+            <input
+              type="file"
+              id="{{ form.document.id_for_label }}"
+              name="{{ form.document.html_name }}"
+              class="file-input"
+            />
+            <p class="file-chosen" id="fileChosen">No file chosen</p>
+          </div>
+
+          {% if form.document.errors %}
+          <ul class="field-errors">
+            {% for error in form.document.errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+
+          <button type="submit" class="btn-upload">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M10 14V4M6 8l4-4 4 4"/>
+              <path d="M4 14v2a1 1 0 001 1h10a1 1 0 001-1v-2"/>
+            </svg>
+            Upload document
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Documents list -->
+    <section class="docs-section">
+      <h2 class="section-title">Uploaded documents <span class="doc-count">{{ documents|length }}</span></h2>
+
+      {% if documents %}
+      <div class="docs-grid">
+        {% for doc in documents %}
+        <div class="doc-card">
+  <div class="doc-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8L14 2z"/>
+      <path d="M14 2v6h6"/>
+    </svg>
+  </div>
+  <div class="doc-info">
+    <span class="doc-name">{{ doc.document.name|cut:"user_docs/" }}</span>
+    <span class="doc-date">{{ doc.uploaded_at|date:"d M Y, H:i" }}</span>
+  </div>
+
+  <div class="doc-actions">
+    <!-- View/Download -->
+    <a href="{{ doc.document.url }}" target="_blank" class="btn-doc-action btn-view" title="View">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z"/>
+        <circle cx="10" cy="10" r="2.5"/>
+      </svg>
+      View
+    </a>
+
+    <!-- Delete -->
+    <form method="post" action="{% url 'delete_document' doc.id %}" onsubmit="return confirm('Delete this document?')">
+      {% csrf_token %}
+      <button type="submit" class="btn-doc-action btn-delete" title="Delete">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 6h12M8 6V4h4v2M15 6l-1 10H6L5 6"/>
+        </svg>
+        Delete
+      </button>
+    </form>
+  </div>
+</div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M36 8H16a4 4 0 00-4 4v40a4 4 0 004 4h32a4 4 0 004-4V24L36 8z"/>
+          <path d="M36 8v16h16"/>
+          <path d="M24 36h16M24 44h10"/>
+        </svg>
+        <p>No documents yet</p>
+        <span>Upload your first file above</span>
+      </div>
+      {% endif %}
+    </section>
+
+  </main>
+</div>
+
+{% endblock content %}

@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Upload Doccument{% endblock %}</title>
+      <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="{% static 'css/file.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/document.css' %}">
+</head>
+<body>
+    {% block content %}
+    {% endblock content %}
+      <script>
+    const pwInput = document.getElementById('id_password1');
+    const bars = [document.getElementById('s1'), document.getElementById('s2'),
+                  document.getElementById('s3'), document.getElementById('s4')];
+    const label = document.getElementById('strength-label');
+
+    const levels = [
+      { color: '#e24b4a', text: 'Weak' },
+      { color: '#ef9f27', text: 'Fair' },
+      { color: '#639922', text: 'Good' },
+      { color: '#1d9e75', text: 'Strong' },
+    ];
+
+    function score(pw) {
+      let s = 0;
+      if (pw.length >= 8) s++;
+      if (/[A-Z]/.test(pw)) s++;
+      if (/[0-9]/.test(pw)) s++;
+      if (/[^A-Za-z0-9]/.test(pw)) s++;
+      return s;
+    }
+
+    pwInput && pwInput.addEventListener('input', () => {
+      const val = pwInput.value;
+      if (!val) {
+        bars.forEach(b => b.style.background = '');
+        label.textContent = '';
+        return;
+      }
+      const s = Math.max(1, score(val));
+      bars.forEach((b, i) => {
+        b.style.background = i < s ? levels[s - 1].color : '';
+      });
+      label.textContent = levels[s - 1].text;
+      label.style.color = levels[s - 1].color;
+    });
+document.addEventListener('DOMContentLoaded', function () {
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('{{ form.document.id_for_label }}');
+  const fileChosen = document.getElementById('fileChosen');
+
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files.length > 0) {
+      fileChosen.textContent = fileInput.files[0].name;
+      fileChosen.classList.add('has-file');
+    } else {
+      fileChosen.textContent = 'No file chosen';
+      fileChosen.classList.remove('has-file');
+    }
+  });
+
+  dropZone.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+
+  dropZone.addEventListener('dragleave', function () {
+    dropZone.classList.remove('dragover');
+  });
+
+  dropZone.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      fileInput.files = files;
+      fileChosen.textContent = files[0].name;
+      fileChosen.classList.add('has-file');
+    }
+  });
+});
+</script>
+</body>
+</html>
